@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rented room near me - Royal Stay Finder</title>
+    <!-- Font Awesome Icons ke liye -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Royal Look Color Theme */
+        :root {
+            --royal-navy: #0B192C;
+            --royal-blue: #162A4A;
+            --royal-gold: #D4AF37;
+            --royal-gold-light: #F3E5AB;
+            --bg-cream: #F8F9FA;
+            --text-dark: #1E293B;
+            --text-light: #64748B;
+            --white: #FFFFFF;
+            --danger: #DC2626;
+            --success: #16A34A;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-cream);
+            color: var(--text-dark);
+            padding-bottom: 50px;
+        }
+
+        /* Header / Navbar */
+        header {
+            background: linear-gradient(135deg, var(--royal-navy) 0%, var(--royal-blue) 100%);
+            color: var(--white);
+            padding: 20px 15px;
+            text-align: center;
+            border-bottom: 4px solid var(--royal-gold);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        header h1 {
+            font-size: 1.6rem;
+            color: var(--royal-gold);
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            margin-bottom: 5px;
+        }
+
+        header p {
+            font-size: 0.9rem;
+            color: var(--royal-gold-light);
+        }
+
+        /* Two Main Role Tabs */
+        .tab-container {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin: 20px auto;
+            max-width: 600px;
+            padding: 0 15px;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 14px 10px;
+            font-size: 1rem;
+            font-weight: bold;
+            border: 2px solid var(--royal-gold);
+            background-color: var(--white);
+            color: var(--royal-navy);
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+        }
+
+        .tab-btn.active {
+            background: linear-gradient(135deg, var(--royal-navy), var(--royal-blue));
+            color: var(--royal-gold);
+            box-shadow: 0 4px 12px rgba(11, 25, 44, 0.3);
+        }
+
+        /* Main Content Container */
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 0 15px;
+        }
+
+        .section {
+            display: none;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Search Bar for Seekers */
+        .search-box {
+            background: var(--white);
+            padding: 12px 15px;
+            border-radius: 10px;
+            border: 1px solid var(--royal-gold);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .search-box input {
+            width: 100%;
+            border: none;
+            outline: none;
+            font-size: 1rem;
+        }
+
+        /* Room Cards Grid (Seeker View) */
+        .room-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .room-card {
+            background: var(--white);
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid #E2E8F0;
+            border-top: 4px solid var(--royal-gold);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            transition: transform 0.2s ease;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .room-card:hover {
+            transform: translateY(-4px);
+        }
+
+        .room-img-wrapper {
+            position: relative;
+            height: 200px;
+            width: 100%;
+            background: #E2E8F0;
+        }
+
+        .room-img-wrapper img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .price-badge {
+            position: absolute;
+            bottom: 10px;
+            right: 10px;
+            background: var(--royal-navy);
+            color: var(--royal-gold);
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 0.95rem;
+            border: 1px solid var(--royal-gold);
+        }
+
+        .room-info {
+            padding: 15px;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .room-title {
+            font-size: 1.2rem;
+            color: var(--royal-navy);
+            font-weight: bold;
+        }
+
+        .room-meta {
+            font-size: 0.9rem;
+            color: var(--text-light);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .room-meta i {
+            color: var(--royal-gold);
+        }
+
+        .room-desc {
+            font-size: 0.9rem;
+            color: var(--text-dark);
+            line-height: 1.4;
+            margin-top: 4px;
+            border-top: 1px dashed #CBD5E1;
+            padding-top: 8px;
+        }
+
+        .contact-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: auto;
+            padding-top: 12px;
+        }
+
+        .btn-call, .btn-whatsapp {
+            flex: 1;
+            padding: 10px;
+            border-radius: 8px;
+            text-decoration: none;
+            text-align: center;
+            font-weight: bold;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            color: var(--white);
+        }
+
+        .btn-call {
+            background-color: var(--royal-navy);
+            border: 1px solid var(--royal-gold);
+            color: var(--royal-gold);
+        }
+
+        .btn-whatsapp {
+            background-color: #25D366;
+        }
+
+        /* Owner Form Card */
+        .form-card {
+            background: var(--white);
+            padding: 25px;
+            border-radius: 12px;
+            max-width: 600px;
+            margin: 0 auto 30px auto;
+            border: 1px solid var(--royal-gold);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+        }
+
+        .form-card h2 {
+            color: var(--royal-navy);
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--royal-gold);
+            text-align: center;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 6px;
+            color: var(--royal-navy);
+            font-size: 0.95rem;
+        }
+
+        .form-group input, .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #CBD5E1;
+            border-radius: 8px;
+            font-size: 1rem;
+            outline: none;
+            transition: border 0.2s;
+        }
+
+        .form-group input:focus, .form-group textarea:focus {
+            border-color: var(--royal-gold);
+        }
+
+        /* Photo Upload Preview */
+        .photo-preview-box {
+            border: 2px dashed var(--royal-gold);
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+            background: #FAFAFA;
+            margin-top: 8px;
+        }
+
+        #photoPreview {
+            max-width: 100%;
+            max-height: 200px;
+            border-radius: 8px;
+            display: none;
+            margin: 0 auto 10px auto;
+            object-fit: cover;
+        }
+
+        .btn-submit {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, var(--royal-navy), var(--royal-blue));
+            color: var(--royal-gold);
+            font-size: 1.1rem;
+            font-weight: bold;
+            border: 2px solid var(--royal-gold);
+            border-radius: 8px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        .btn-cancel {
+            width: 100%;
+            padding: 10px;
+            background: #E2E8F0;
+            color: var(--text-dark);
+            font-size: 1rem;
+            font-weight: bold;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-top: 8px;
+            display: none;
+        }
+
+        /* Owner Listed Rooms Management */
+        .owner-list-title {
+            color: var(--royal-navy);
+            margin: 25px 0 15px 0;
+            text-align: center;
+        }
+
+        .owner-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .btn-edit, .btn-delete {
+            flex: 1;
+            padding: 8px;
+            border: none;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+            color: var(--white);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+        }
+
+        .btn-edit { background-color: #D97706; }
+        .btn-delete { background-color: var(--danger); }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--text-light);
+            grid-column: 1 / -1;
+        }
+
+        .empty-state i {
+            font-size: 3rem;
+            color: var(--royal-gold);
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header -->
+    <header>
+        <h1><i class="fa-solid fa-crown"></i> Rented room near me</h1>
+        <p>Apne shahar mein shandaar aur sasta room khojein</p>
+    </header>
+
+    <!-- Main 2 Options (Tabs) -->
+    <div class="tab-container">
+        <button class="tab-btn active" id="tab-seeker" onclick="switchTab('seeker')">
+            <i class="fa-solid fa-magnifying-glass"></i> Room Chahiye (Book)
+        </button>
+        <button class="tab-btn" id="tab-owner" onclick="switchTab('owner')">
+            <i class="fa-solid fa-house-user"></i> Room Malik (Add/Edit)
+        </button>
+    </div>
+
+    <div class="container">
+        <!-- SECTION 1: ROOM CHAHIYE (BOOK KARNE WALE LOG) -->
+        <div id="seeker-section" class="section active">
+            <div class="search-box">
+                <i class="fa-solid fa-location-dot" style="color: var(--royal-gold);"></i>
+                <input type="text" id="searchInput" placeholder="Location ya area search karein..." onkeyup="renderRooms()">
+            </div>
+
+            <div class="room-grid" id="seekerRoomList">
+                <!-- Rooms yahan JS se load honge -->
+            </div>
+        </div>
+
+        <!-- SECTION 2: ROOM MALIK (OWNER DASHBOARD) -->
+        <div id="owner-section" class="section">
+            <div class="form-card">
+                <h2 id="formHeading"><i class="fa-solid fa-plus-circle"></i> Naya Room Add Karein</h2>
+                <form id="roomForm">
+                    <input type="hidden" id="editRoomId">
+
+                    <div class="form-group">
+                        <label>Room ka Naam / Type *</label>
+                        <input type="text" id="roomTitle" placeholder="Jaise: 1 BHK Royal Room, Single Room" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Kiraya (Rent ₹/month) *</label>
+                        <input type="number" id="roomPrice" placeholder="Jaise: 5000" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Owner ka Naam *</label>
+                        <input type="text" id="ownerName" placeholder="Aapka poora naam" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Owner ka Phone Number *</label>
+                        <input type="tel" id="ownerPhone" placeholder="10 digit mobile number" pattern="[0-9]{10}" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Room ka Location (Address) *</label>
+                        <input type="text" id="roomLocation" placeholder="Jaise: Ring Road, Ambikapur" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Room ka Detail (Suvidhayein) *</label>
+                        <textarea id="roomDetails" rows="3" placeholder="Jaise: Attached bathroom, 24x7 paani, Wi-Fi, bike parking..." required></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Room ki Photo Upload / Change Karein *</label>
+                        <input type="file" id="roomPhoto" accept="image/*">
+                        <div class="photo-preview-box">
+                            <img id="photoPreview" src="" alt="Room Preview">
+                            <p id="photoHint" style="font-size: 0.85rem; color: #64748B;">Photo select karne par yahan dikhegi</p>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-submit" id="submitBtn">
+                        <i class="fa-solid fa-check"></i> Room Publish Karein
+                    </button>
+                    <button type="button" class="btn-cancel" id="cancelEditBtn" onclick="resetForm()">
+                        Cancel Edit
+                    </button>
+                </form>
+            </div>
+
+            <h2 class="owner-list-title"><i class="fa-solid fa-list"></i> Aapke Daale Hue Rooms (Manage)</h2>
+            <div class="room-grid" id="ownerRoomList">
+                <!-- Owner ke rooms edit/delete karne ke liye yahan dikhenge -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Default demo room agar koi room saved nahi hai
+        const defaultRooms = [
+            {
+                id: 1,
+                title: "1 BHK Royal Furnished Room",
+                price: "5500",
+                ownerName: "Rajesh Sharma",
+                phone: "9876543210",
+                location: "Near Main Market, Ambikapur",
+                details: "Attached lat-bath, 24 ghante paani, inverter backup, bike parking available. Sirf family ya students ke liye.",
+                photo: "https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=600&q=80"
+            }
+        ];
+
+        // LocalStorage se rooms load karna
+        let rooms = JSON.parse(localStorage.getItem('royalRoomsData')) || defaultRooms;
+        let currentPhotoBase64 = "";
+
+        // Tab Switch Function
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.section').forEach(sec => sec.classList.remove('active'));
+
+            document.getElementById('tab-' + tabName).classList.add('active');
+            document.getElementById(tabName + '-section').classList.add('active');
+            renderRooms();
+        }
+
+        // Photo Upload & Preview Handler
+        document.getElementById('roomPhoto').addEventListener('change', function(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    currentPhotoBase64 = e.target.result;
+                    const preview = document.getElementById('photoPreview');
+                    preview.src = currentPhotoBase64;
+                    preview.style.display = 'block';
+                    document.getElementById('photoHint').innerText = "Photo select ho gayi hai (Change karne ke liye dusri file chunein)";
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        // Form Submit (Add or Update Room)
+        document.getElementById('roomForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const editId = document.getElementById('editRoomId').value;
+            const title = document.getElementById('roomTitle').value.trim();
+            const price = document.getElementById('roomPrice').value.trim();
+            const ownerName = document.getElementById('ownerName').value.trim();
+            const phone = document.getElementById('ownerPhone').value.trim();
+            const location = document.getElementById('roomLocation').value.trim();
+            const details = document.getElementById('roomDetails').value.trim();
+
+            if (!currentPhotoBase64) {
+                alert("Kripya room ki ek photo upload karein!");
+                return;
+            }
+
+            if (editId) {
+                // Update existing room
+                const index = rooms.findIndex(r => r.id == editId);
+                if (index !== -1) {
+                    rooms[index] = { id: Number(editId), title, price, ownerName, phone, location, details, photo: currentPhotoBase64 };
+                    alert("Room ki jankari aur photo successfully update ho gayi!");
+                }
+            } else {
+                // Add new room
+                const newRoom = {
+                    id: Date.now(),
+                    title,
+                    price,
+                    ownerName,
+                    phone,
+                    location,
+                    details,
+                    photo: currentPhotoBase64
+                };
+                rooms.unshift(newRoom);
+                alert("Naya room successfully publish ho gaya!");
+            }
+
+            localStorage.setItem('royalRoomsData', JSON.stringify(rooms));
+            resetForm();
+            renderRooms();
+        });
+
+        // Edit Room (Owner can change details & photo)
+        function editRoom(id) {
+            const room = rooms.find(r => r.id == id);
+            if (!room) return;
+
+            document.getElementById('editRoomId').value = room.id;
+            document.getElementById('roomTitle').value = room.title;
+            document.getElementById('roomPrice').value = room.price;
+            document.getElementById('ownerName').value = room.ownerName;
+            document.getElementById('ownerPhone').value = room.phone;
+            document.getElementById('roomLocation').value = room.location;
+            document.getElementById('roomDetails').value = room.details;
+            
+            currentPhotoBase64 = room.photo;
+            const preview = document.getElementById('photoPreview');
+            preview.src = room.photo;
+            preview.style.display = 'block';
+            document.getElementById('photoHint').innerText = "Photo badalne ke liye upar nayi photo chunein";
+
+            document.getElementById('formHeading').innerHTML = '<i class="fa-solid fa-pen-to-square"></i> Room Edit / Photo Change Karein';
+            document.getElementById('submitBtn').innerHTML = '<i class="fa-solid fa-save"></i> Changes Save Karein';
+            document.getElementById('cancelEditBtn').style.display = 'block';
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Delete Room
+        function deleteRoom(id) {
+            if (confirm("Kya aap is room ko hatana chahte hain?")) {
+                rooms = rooms.filter(r => r.id != id);
+                localStorage.setItem('royalRoomsData', JSON.stringify(rooms));
+                renderRooms();
+            }
+        }
+
+        // Reset Form
+        function resetForm() {
+            document.getElementById('roomForm').reset();
+            document.getElementById('editRoomId').value = '';
+            currentPhotoBase64 = '';
+            document.getElementById('photoPreview').style.display = 'none';
+            document.getElementById('photoHint').innerText = 'Photo select karne par yahan dikhegi';
+            document.getElementById('formHeading').innerHTML = '<i class="fa-solid fa-plus-circle"></i> Naya Room Add Karein';
+            document.getElementById('submitBtn').innerHTML = '<i class="fa-solid fa-check"></i> Room Publish Karein';
+            document.getElementById('cancelEditBtn').style.display = 'none';
+        }
+
+        // Render Rooms on Both Tabs
+        function renderRooms() {
+            const seekerContainer = document.getElementById('seekerRoomList');
+            const ownerContainer = document.getElementById('ownerRoomList');
+            const searchQuery = document.getElementById('searchInput').value.toLowerCase();
+
+            // Filtered rooms for Seeker
+            const filteredRooms = rooms.filter(room => 
+                room.location.toLowerCase().includes(searchQuery) || 
+                room.title.toLowerCase().includes(searchQuery)
+            );
+
+            // Seeker HTML
+            if (filteredRooms.length === 0) {
+                seekerContainer.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fa-solid fa-house-circle-xmark"></i>
+                        <h3>Koi room nahi mila</h3>
+                        <p>Dusri location search karein ya Room Malik option se naya room add karein.</p>
+                    </div>`;
+            } else {
+                seekerContainer.innerHTML = filteredRooms.map(room => `
+                    <div class="room-card">
+                        <div class="room-img-wrapper">
+                            <img src="${room.photo}" alt="${room.title}">
+                            <div class="price-badge">₹${room.price}/mo</div>
+                        </div>
+                        <div class="room-info">
+                            <div class="room-title">${room.title}</div>
+                            <div class="room-meta"><i class="fa-solid fa-location-dot"></i> ${room.location}</div>
+                            <div class="room-meta"><i class="fa-solid fa-user-tie"></i> Owner: ${room.ownerName}</div>
+                            <div class="room-desc">${room.details}</div>
+                            <div class="contact-actions">
+                                <a href="tel:${room.phone}" class="btn-call">
+                                    <i class="fa-solid fa-phone"></i> Call Owner
+                                </a>
+                                <a href="https://wa.me/91${room.phone}?text=Namaste%20${encodeURIComponent(room.ownerName)},%20maine%20'Rented%20room%20near%20me'%20par%20aapka%20room%20(${encodeURIComponent(room.title)})%20dekha." target="_blank" class="btn-whatsapp">
+                                    <i class="fa-brands fa-whatsapp"></i> WhatsApp
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            // Owner HTML
+            if (rooms.length === 0) {
+                ownerContainer.innerHTML = `<div class="empty-state"><p>Abhi tak aapne koi room add nahi kiya hai.</p></div>`;
+            } else {
+                ownerContainer.innerHTML = rooms.map(room => `
+                    <div class="room-card">
+                        <div class="room-img-wrapper">
+                            <img src="${room.photo}" alt="${room.title}">
+                            <div class="price-badge">₹${room.price}/mo</div>
+                        </div>
+                        <div class="room-info">
+                            <div class="room-title">${room.title}</div>
+                            <div class="room-meta"><i class="fa-solid fa-location-dot"></i> ${room.location}</div>
+                            <div class="room-meta"><i class="fa-solid fa-phone"></i> ${room.phone}</div>
+                            <div class="owner-actions">
+                                <button class="btn-edit" onclick="editRoom(${room.id})">
+                                    <i class="fa-solid fa-pen"></i> Edit / Change Photo
+                                </button>
+                                <button class="btn-delete" onclick="deleteRoom(${room.id})">
+                                    <i class="fa-solid fa-trash"></i> Delete
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+            }
+        }
+
+        // First Load
+        renderRooms();
+    </script>
+</body>
+</html>
